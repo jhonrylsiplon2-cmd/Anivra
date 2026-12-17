@@ -1,15 +1,14 @@
 # Anivra
 
-Responsive anime discovery and watchlist website. The live catalog uses the public AniList GraphQL API for anime metadata and artwork.
+Responsive anime discovery and watchlist website. The live catalog uses the public AniList GraphQL API for anime metadata, artwork, and listed streaming-service links.
 
 ## Features
 - Live trending catalog with posters, banners, descriptions, genres, ratings, and title search
-- Responsive image-led anime discovery interface
+- Responsive anime discovery interface
 - Anime detail pages and episode navigation
 - Device-local watchlist and recently watched episode history
-- Cinematic watch page with episode sidebar, theater mode, and lights-off mode
-- Jellyfin server connection and library-based episode lookup
-- HTML5 playback from the user's own Jellyfin media library
+- Miruro-inspired, original watch experience with no viewer account or manual server URL form
+- Official streaming-service links where AniList lists a supported provider
 
 ## Run locally
 Open `index.html` or run `python3 -m http.server 8000` and visit `http://localhost:8000`.
@@ -17,16 +16,12 @@ Open `index.html` or run `python3 -m http.server 8000` and visit `http://localho
 ## Deploy
 GitHub Settings → Pages → Deploy from a branch → `main` → `/(root)`.
 
-## Catalog and streaming
-AniList supplies metadata and artwork, not video files or streaming rights. Playback connects to a Jellyfin server that the user controls and is authorized to access. The server address and session token are stored in the current browser; the password is used only for sign-in and is not saved. The Jellyfin server must be reachable from the browser and permit cross-origin requests from the Anivra website (CORS). A compatible HTTPS setup is recommended.
+## Catalog and watching
+AniList supplies anime metadata, artwork, and external streaming-service listings; it does not supply video files or streaming rights. Anivra displays links only for a limited set of recognized official streaming services, and opens those services in a new tab. The provider may require its own account or subscription, and catalog availability varies by country.
+
+Anivra does not host, scrape, or embed third-party anime video streams. A direct in-page player requires a video source that is licensed or otherwise authorized for this website to play. No such hosted playback provider is currently configured.
 
 ## Limitations
 - No backend, user accounts, or cross-device synchronization
-- Episode numbers are generated from metadata; episode-specific names and air dates are not included
-- No public streaming catalog or third-party licensed streaming-provider integration is configured
-- Jellyfin must be installed and populated with media the user is authorized to stream
-- Playback depends on the video host allowing browser access
-
-
-## Windows Jellyfin setup
-See [JELLYFIN-WINDOWS-SETUP.md](./JELLYFIN-WINDOWS-SETUP.md) for the Windows installation, anime-only library, and Anivra connection steps.
+- Episode numbers are generated from AniList metadata; provider links may open the anime's title page rather than a specific episode
+- No licensed in-page video playback provider is configured
