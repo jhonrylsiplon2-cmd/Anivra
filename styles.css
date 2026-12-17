@@ -161,3 +161,16 @@ button,a,input,select{touch-action:manipulation}
 .official-watch-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 auto;border-radius:50%;background:rgba(167,242,126,.13);color:#a7f27e;font-size:21px}
 .official-watch-panel .provider-links{text-align:left;max-width:760px;margin:20px auto}
 @media(max-width:560px){.official-sources{padding:15px}.provider-links{grid-template-columns:1fr}.official-watch-panel{padding:20px 14px}.official-watch-panel h2{font-size:20px}}
+
+/* Anivra in-app player */
+.official-sources{margin:28px 0 18px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.official-sources h2{font:600 20px "Space Grotesk";margin:0 0 8px}.player-intro{color:var(--muted);font-size:12px;line-height:1.7;margin:0}
+.anivra-player{position:relative;width:100%;aspect-ratio:16/9;min-height:220px;max-height:72vh;background:#03040a;border:1px solid rgba(167,139,250,.2);border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.anivra-player video{display:block;width:100%;height:100%;max-height:72vh;object-fit:contain;background:#03040a}
+.anivra-player-empty{padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(167,139,250,.13),transparent 55%),#070914}
+.player-empty-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 17px;border-radius:17px;background:linear-gradient(135deg,#c4b5fd,#8b5cf6);color:#111326;font:700 34px "Space Grotesk";box-shadow:0 0 45px rgba(167,139,250,.2)}
+.player-status{font-size:9px;letter-spacing:2px;font-weight:800;color:#c4b5fd}.anivra-player-empty h2{font:600 clamp(18px,3vw,25px) "Space Grotesk";margin:10px 0}
+.anivra-player-empty p{max-width:440px;margin:0 auto;color:#a7aec3;font-size:12px;line-height:1.7}
+.player-empty-meta{display:flex;justify-content:center;gap:10px;margin-top:22px;color:#777f99;font-size:9px;letter-spacing:1.4px;font-weight:700}
+.player-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:15px 0 24px}.player-toolbar-label{font-size:9px;letter-spacing:1.3px;color:var(--muted);font-weight:800}
+@media(max-width:640px){.anivra-player{aspect-ratio:16/9;min-height:190px;border-radius:11px}.player-toolbar{align-items:flex-start;flex-direction:column}.player-empty-meta{font-size:8px}.anivra-player-empty{padding:18px}}
