@@ -26,3 +26,7 @@ AniList supplies metadata and artwork, not video files or streaming rights. Play
 - No public streaming catalog or third-party licensed streaming-provider integration is configured
 - Jellyfin must be installed and populated with media the user is authorized to stream
 - Playback depends on the video host allowing browser access
+
+
+## Windows Jellyfin setup
+See [JELLYFIN-WINDOWS-SETUP.md](./JELLYFIN-WINDOWS-SETUP.md) for the Windows installation, anime-only library, and Anivra connection steps.
