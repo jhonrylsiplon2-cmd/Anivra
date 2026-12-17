@@ -8,7 +8,8 @@ Responsive anime discovery and watchlist website. The live catalog uses the publ
 - Anime detail pages and episode navigation
 - Device-local watchlist and recently watched episode history
 - Cinematic watch page with episode sidebar, theater mode, and lights-off mode
-- HTML5 playback for direct MP4/WebM files the site owner is authorized to use
+- Jellyfin server connection and library-based episode lookup
+- HTML5 playback from the user's own Jellyfin media library
 
 ## Run locally
 Open `index.html` or run `python3 -m http.server 8000` and visit `http://localhost:8000`.
@@ -17,10 +18,11 @@ Open `index.html` or run `python3 -m http.server 8000` and visit `http://localho
 GitHub Settings → Pages → Deploy from a branch → `main` → `/(root)`.
 
 ## Catalog and streaming
-AniList supplies metadata and artwork, not video files or streaming rights. Anivra does not host copyrighted episodes or connect to unofficial stream aggregators. Add a direct MP4/WebM URL only when you own the video or have permission to distribute it. Video URLs and progress are stored in the current browser only.
+AniList supplies metadata and artwork, not video files or streaming rights. Playback connects to a Jellyfin server that the user controls and is authorized to access. The server address and session token are stored in the current browser; the password is used only for sign-in and is not saved. The Jellyfin server must be reachable from the browser and permit cross-origin requests from the Anivra website (CORS). A compatible HTTPS setup is recommended.
 
 ## Limitations
 - No backend, user accounts, or cross-device synchronization
 - Episode numbers are generated from metadata; episode-specific names and air dates are not included
-- No licensed streaming-provider integration is configured
+- No public streaming catalog or third-party licensed streaming-provider integration is configured
+- Jellyfin must be installed and populated with media the user is authorized to stream
 - Playback depends on the video host allowing browser access
