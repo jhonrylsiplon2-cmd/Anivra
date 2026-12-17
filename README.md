@@ -1,32 +1,26 @@
 # Anivra
 
-A responsive anime discovery and watchlist web app built with vanilla HTML, CSS, and JavaScript. Designed for phones, tablets, and desktop browsers.
+Responsive anime discovery and watchlist website. The live catalog uses the public AniList GraphQL API for anime metadata and artwork.
 
 ## Features
-- Responsive dark interface and mobile navigation
-- Anime discovery catalog, detail pages, and episode navigation
-- Search by title or genre, genre filters, and sorting
-- Device-local watchlist and recently viewed episode history
-- Watch page placeholder ready for a licensed video provider
+- Live trending catalog with posters, banners, descriptions, genres, ratings, and title search
+- Responsive image-led anime discovery interface
+- Anime detail pages and episode navigation
+- Device-local watchlist and recently watched episode history
+- Cinematic watch page with episode sidebar, theater mode, and lights-off mode
+- HTML5 playback for direct MP4/WebM files the site owner is authorized to use
 
 ## Run locally
-Open `index.html` in a browser, or run `python3 -m http.server 8000` and visit `http://localhost:8000`.
+Open `index.html` or run `python3 -m http.server 8000` and visit `http://localhost:8000`.
 
-## Deploy with GitHub Pages
-1. Open repository **Settings → Pages**.
-2. Choose **Deploy from a branch**.
-3. Select `main` and `/(root)`, then save.
-4. Wait for GitHub Pages to publish the site.
+## Deploy
+GitHub Settings → Pages → Deploy from a branch → `main` → `/(root)`.
 
-## Streaming note
-Anivra does not host episodes or include unauthorized stream links. The player area is an integration placeholder. Connect a licensed streaming provider or video files you own or are authorized to distribute before enabling playback.
+## Catalog and streaming
+AniList supplies metadata and artwork, not video files or streaming rights. Anivra does not host copyrighted episodes or connect to unofficial stream aggregators. Add a direct MP4/WebM URL only when you own the video or have permission to distribute it. Video URLs and progress are stored in the current browser only.
 
-## Current limitations
-- No real accounts or cross-device sync yet; watchlist data stays in the current browser.
-- Catalog entries are starter demo metadata.
-- No streaming provider or backend/database is configured.
-
-## Files
-- `index.html` — page structure
-- `styles.css` — responsive styling
-- `app.js` — catalog, search, navigation, and watchlist logic
+## Limitations
+- No backend, user accounts, or cross-device synchronization
+- Episode numbers are generated from metadata; episode-specific names and air dates are not included
+- No licensed streaming-provider integration is configured
+- Playback depends on the video host allowing browser access
