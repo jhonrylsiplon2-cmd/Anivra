@@ -8,46 +8,46 @@ function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast
 function toast(t){const x=$("#toast");x.textContent=t;x.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.classList.remove("show"),2200)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function url(s){try{const u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:""}catch(e){return""}}
-function norm(m){return{id:String(m.id),title:m.title.english||m.title.romaji||"Untitled",year:m.seasonYear||m.startDate?.year||"—",score:m.averageScore?(m.averageScore/10).toFixed(1):"—",episodes:m.episodes||0,status:m.status||"UNKNOWN",format:m.format||"TV",genres:m.genres||[],streamingLinks:(m.externalLinks||[]).filter(x=>x.type==="STREAMING"&&x.url).map(x=>({site:x.site,url:url(x.url)})),description:(m.description||"No description available.").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g," ").replace(/&amp;/g,"&"),cover:url(m.coverImage?.extraLarge||m.coverImage?.large||""),banner:url(m.bannerImage||"")}}
-async function getCatalog(term){const query=term?"query($search:String){Page(page:1,perPage:30){media(search:$search,type:ANIME,sort:SEARCH_MATCH,isAdult:false){id title{english romaji}coverImage{large extraLarge}bannerImage description(asHtml:false)episodes status seasonYear startDate{year}averageScore genres format externalLinks{site url type language}}}}":"query{Page(page:1,perPage:30){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){id title{english romaji}coverImage{large extraLarge}bannerImage description(asHtml:false)episodes status seasonYear startDate{year}averageScore genres format externalLinks{site url type language}}}}";
+function norm(m){return{id:String(m.id),title:m.title.english||m.title.romaji||"Untitled",year:m.seasonYear||m.startDate?.year||"—",score:m.averageScore?(m.averageScore/10).toFixed(1):"—",episodes:m.episodes||0,status:m.status||"UNKNOWN",format:m.format||"TV",genres:m.genres||[],description:(m.description||"No description available.").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g," ").replace(/&amp;/g,"&"),cover:url(m.coverImage?.extraLarge||m.coverImage?.large||""),banner:url(m.bannerImage||"")}}
+async function getCatalog(term){const query=term?"query($search:String){Page(page:1,perPage:30){media(search:$search,type:ANIME,sort:SEARCH_MATCH,isAdult:false){id title{english romaji}coverImage{large extraLarge}bannerImage description(asHtml:false)episodes status seasonYear startDate{year}averageScore genres format}}}}":"query{Page(page:1,perPage:30){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){id title{english romaji}coverImage{large extraLarge}bannerImage description(asHtml:false)episodes status seasonYear startDate{year}averageScore genres format externalLinks{site url type language}}}}";
 const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables:term?{search:term}:{}})});if(!r.ok)throw Error("AniList request failed");const j=await r.json();if(j.errors?.length)throw Error(j.errors[0].message);return(j.data.Page.media||[]).map(norm)}
 function poster(a,cls){return '<div class="'+cls+'" '+(a.cover?'style="--poster-image:url(&quot;'+esc(a.cover)+'&quot;)"':'')+'>'+(a.cover?'<img class="poster-image" src="'+esc(a.cover)+'" alt="'+esc(a.title)+' poster" loading="lazy">':'<span class="poster-symbol">'+esc(a.title[0])+'</span>')+'<span class="poster-tag">'+esc(a.format||"ANIME")+'</span>'+(a.score!=="—"?'<span class="poster-rating">★ '+esc(a.score)+'</span>':'')+'</div>'}
 function card(a){return '<article class="anime-card"><div data-open="'+esc(a.id)+'" role="button" tabindex="0">'+poster(a,"poster")+'</div><div class="card-meta"><h3>'+esc(a.title)+'</h3><span class="card-year">'+esc(a.year)+'</span></div><div class="card-sub">'+esc(a.genres.slice(0,2).join(" · "))+' · '+(a.episodes||"?")+' eps</div><div class="card-actions"><button class="small-action" data-open="'+esc(a.id)+'">Details ↗</button><button class="small-action '+(saved.includes(a.id)?"saved":"")+'" data-save="'+esc(a.id)+'">'+(saved.includes(a.id)?"♥ Saved":"♡ Save")+'</button></div></article>'}
 function grid(sel,items){$(sel).innerHTML=items.map(card).join("")}
 function view(v,label){$$(".view").forEach(x=>x.classList.add("hidden"));$("#"+v+"View").classList.remove("hidden");$("#pageLabel").textContent=label;$$(".nav-link").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("#sidebar").classList.remove("open");scrollTo({top:0,behavior:"smooth"})}
 function find(id){return animeCatalog.find(x=>x.id===String(id))}
-function details(id,change=true){const a=find(id);if(!a)return toast("Title not found. Refresh the catalog.");currentAnime=a;if(change)location.hash="anime/"+id;view("detail","Anime details");const n=Math.min(Math.max(a.episodes||1,1),150);$("#detailContent").innerHTML='<div class="detail-hero" style="'+(a.banner?'--detail-banner:url('+esc(a.banner)+')':'')+'"></div><div class="detail-layout">'+poster(a,"detail-poster")+'<div class="detail-copy"><span class="eyebrow">ANIVRA · '+esc(a.year)+' · '+esc(a.format)+'</span><h1>'+esc(a.title)+'</h1><div class="detail-tags"><span>★ '+esc(a.score)+'</span><span>'+esc(a.status)+'</span><span>'+n+' episodes</span>'+a.genres.map(g=>'<span>'+esc(g)+'</span>').join("")+'</div><p class="detail-desc">'+esc(a.description)+'</p><div class="detail-buttons"><button class="button button-primary" id="startWatching">▶ Watch episode 1</button><button class="button button-quiet" data-save="'+esc(a.id)+'">'+(saved.includes(a.id)?"♥ In watchlist":"♡ Add to watchlist")+'</button></div></div></div><section class="official-sources"><h2>Where to watch</h2>'+providerMarkup(a)+'</section><h2 class="episode-heading">Episodes</h2><div class="episode-list">'+Array.from({length:n},(_,i)=>'<button class="episode-button" data-episode="'+(i+1)+'">Episode '+String(i+1).padStart(2,"0")+'<small>View watch options</small></button>').join("")+'</div><p class="catalog-credit">Anime metadata and artwork provided by AniList.</p>'}
-const STREAMING_DOMAINS={
- "Crunchyroll":["crunchyroll.com"],
- "Netflix":["netflix.com"],
- "Hulu":["hulu.com"],
- "Disney Plus":["disneyplus.com"],
- "Amazon Prime Video":["primevideo.com","amazon.com"],
- "HIDIVE":["hidive.com"],
- "Bilibili":["bilibili.tv","bilibili.com"],
- "YouTube":["youtube.com","youtu.be"],
- "iQIYI":["iq.com"],
- "WeTV":["wetv.vip"],
- "Muse Asia":["youtube.com"],
- "Ani-One Asia":["youtube.com"]
-};
-function officialStreamingLinks(a){
- const links=(a.streamingLinks||[]).filter(x=>{
-  const domains=STREAMING_DOMAINS[x.site];
-  if(!domains)return false;
-  try{const host=new URL(x.url).hostname.toLowerCase();return domains.some(d=>host===d||host.endsWith("."+d))}catch(e){return false}
- });
- return [...new Map(links.map(x=>[x.site,x])).values()];
+function details(id,change=true){const a=find(id);if(!a)return toast("Title not found. Refresh the catalog.");currentAnime=a;if(change)location.hash="anime/"+id;view("detail","Anime details");const n=Math.min(Math.max(a.episodes||1,1),150);$("#detailContent").innerHTML='<div class="detail-hero" style="'+(a.banner?'--detail-banner:url('+esc(a.banner)+')':'')+'"></div><div class="detail-layout">'+poster(a,"detail-poster")+'<div class="detail-copy"><span class="eyebrow">ANIVRA · '+esc(a.year)+' · '+esc(a.format)+'</span><h1>'+esc(a.title)+'</h1><div class="detail-tags"><span>★ '+esc(a.score)+'</span><span>'+esc(a.status)+'</span><span>'+n+' episodes</span>'+a.genres.map(g=>'<span>'+esc(g)+'</span>').join("")+'</div><p class="detail-desc">'+esc(a.description)+'</p><div class="detail-buttons"><button class="button button-primary" id="startWatching">▶ Watch episode 1</button><button class="button button-quiet" data-save="'+esc(a.id)+'">'+(saved.includes(a.id)?"♥ In watchlist":"♡ Add to watchlist")+'</button></div></div></div><section class="official-sources"><h2>Watch on Anivra</h2><p class="player-intro">Choose an episode and play it here when an authorized video source is available.</p></section><h2 class="episode-heading">Episodes</h2><div class="episode-list">'+Array.from({length:n},(_,i)=>'<button class="episode-button" data-episode="'+(i+1)+'">Episode '+String(i+1).padStart(2,"0")+'<small>View watch options</small></button>').join("")+'</div><p class="catalog-credit">Anime metadata and artwork provided by AniList.</p>'}
+// Configure only video files or streams Anivra is authorized to play.
+// Example: "ANILIST_ID": { 1: { src: "https://your-host/episode-1.m3u8", type: "application/vnd.apple.mpegurl", subtitles: [{ src: "https://your-host/episode-1-en.vtt", label: "English", srclang: "en", default: true }] } }
+const VIDEO_LIBRARY=Object.create(null);
+function episodeSource(a,ep){
+ const item=VIDEO_LIBRARY[String(a.id)]?.[ep];if(!item||!item.src)return null;
+ const src=url(item.src);if(!src)return null;
+ const type=item.type||(/\.m3u8(?:$|\?)/i.test(src)?"application/vnd.apple.mpegurl":"video/mp4");
+ if(!["video/mp4","video/webm","application/vnd.apple.mpegurl","application/x-mpegURL"].includes(type))return null;
+ const subtitles=(Array.isArray(item.subtitles)?item.subtitles:[]).filter(t=>url(t.src)&&t.label&&t.srclang);
+ return {src,type,subtitles};
 }
-function providerMarkup(a){
- const links=officialStreamingLinks(a);
- if(!links.length)return '<div class="provider-empty"><strong>No official streaming link listed</strong><p>AniList has not listed a supported streaming service for this title. Availability depends on your country and each service.</p></div>';
- return '<div class="provider-links">'+links.map(x=>'<a class="provider-link" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"><span><strong>'+esc(x.site)+'</strong><small>Open official service ↗</small></span><span class="provider-arrow">↗</span></a>').join("")+'</div>';
+function playerMarkup(a,ep,source){
+ if(!source)return '<div class="anivra-player anivra-player-empty"><div class="player-empty-mark">A</div><span class="player-status">ANIVRA PLAYER</span><h2>Episode source not connected</h2><p>This episode is ready for playback, but no authorized video file has been added to Anivra yet.</p><div class="player-empty-meta"><span>EPISODE '+String(ep).padStart(2,"0")+'</span><span>·</span><span>IN-APP PLAYER</span></div></div>';
+ return '<div class="anivra-player"><video id="anivraVideo" controls playsinline preload="metadata" poster="'+esc(a.cover||"")+'" aria-label="'+esc(a.title)+' episode '+ep+'"></video></div>';
+}
+function setupPlayer(a,ep){
+ const source=episodeSource(a,ep),video=$("#anivraVideo");if(!source||!video)return;
+ source.subtitles.forEach(t=>{const track=document.createElement("track");track.kind="subtitles";track.src=t.src;track.label=t.label;track.srclang=t.srclang;if(t.default)track.default=true;video.appendChild(track)});
+ if(/mpegurl/i.test(source.type)&&window.Hls&&window.Hls.isSupported()){
+  const hls=new Hls({enableWorker:true});hls.loadSource(source.src);hls.attachMedia(video);
+  hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)toast("Unable to play this video source.")});
+ }else if(video.canPlayType(source.type)){video.src=source.src}
+ else{toast("This browser cannot play the configured video format.");return}
+ video.addEventListener("error",()=>toast("Video playback failed. Check the authorized source."),{once:true});
 }
 function watch(id,ep,change=true){
- const a=find(id);if(!a)return toast("Title not found. Browse the catalog again.");currentAnime=a;ep=Math.max(1,Math.min(ep||1,a.episodes||ep||1));if(change)location.hash="watch/"+id+"/"+ep;view("watch","Now watching");
- const max=Math.max(a.episodes||1,1),links=officialStreamingLinks(a);
- $("#watchContent").innerHTML='<div class="watch-topline"><div><span class="eyebrow">NOW PLAYING</span><h1>'+esc(a.title)+'</h1><p id="watchEpisodeLabel">Episode '+ep+(a.episodes?' of '+a.episodes:'')+' · '+esc(a.year)+'</p></div><button class="small-action" data-open="'+esc(id)+'">Anime details ↗</button></div><div class="official-watch-panel"><div class="official-watch-icon">▶</div><h2>Choose where to watch</h2><p>Anivra lists official streaming services for this anime. Select a service below to continue on its website or app.</p>'+providerMarkup(a)+'<p class="provider-note">Some services may require an account or subscription. Availability can vary by country. Anivra does not host or embed video files.</p></div><div class="player-toolbar"><div class="episode-stepper">'+(ep>1?'<button class="small-action" data-episode="'+(ep-1)+'">← Previous</button>':'')+(ep<max?'<button class="small-action" data-episode="'+(ep+1)+'">Next →</button>':'')+'</div></div><aside class="episode-panel"><div class="episode-panel-head"><strong>Episodes</strong><span>'+max+' listed</span></div><div class="episode-side-list">'+Array.from({length:max},(_,i)=>'<button class="episode-side-item '+(i+1===ep?'active':'')+'" data-episode="'+(i+1)+'"><span class="episode-number">'+String(i+1).padStart(2,"0")+'</span><span><strong>Episode '+(i+1)+'</strong><small>'+(i+1===ep?'Currently selected':'Select episode')+'</small></span><span class="episode-play">▶</span></button>').join("")+'</div></aside>';
+ const a=find(id);if(!a)return toast("Title not found. Browse the catalog again.");
+ currentAnime=a;ep=Math.max(1,Math.min(ep||1,a.episodes||ep||1));if(change)location.hash="watch/"+id+"/"+ep;view("watch","Now watching");
+ const max=Math.max(a.episodes||1,1),source=episodeSource(a,ep);
+ $("#watchContent").innerHTML='<div class="watch-topline"><div><span class="eyebrow">ANIVRA ORIGINAL PLAYER</span><h1>'+esc(a.title)+'</h1><p id="watchEpisodeLabel">Episode '+ep+(a.episodes?' of '+a.episodes:'')+' · '+esc(a.year)+'</p></div><button class="small-action" data-open="'+esc(id)+'">Anime details ↗</button></div>'+playerMarkup(a,ep,source)+'<div class="player-toolbar"><div class="episode-stepper">'+(ep>1?'<button class="small-action" data-episode="'+(ep-1)+'">← Previous</button>':'')+(ep<max?'<button class="small-action" data-episode="'+(ep+1)+'">Next →</button>':'')+'</div><span class="player-toolbar-label">PLAYBACK ON ANIVRA</span></div><aside class="episode-panel"><div class="episode-panel-head"><strong>Episodes</strong><span>'+max+' listed</span></div><div class="episode-side-list">'+Array.from({length:max},(_,i)=>'<button class="episode-side-item '+(i+1===ep?'active':'')+'" data-episode="'+(i+1)+'"><span class="episode-number">'+String(i+1).padStart(2,"0")+'</span><span><strong>Episode '+(i+1)+'</strong><small>'+(i+1===ep?'Currently selected':'Select episode')+'</small></span><span class="episode-play">▶</span></button>').join("")+'</div></aside>';
+ setupPlayer(a,ep);
  const h=read(K.history,[]).filter(x=>x.id!==id||x.episode!==ep);h.unshift({id,episode:ep,at:Date.now()});write(K.history,h.slice(0,40));
 }
 function filter(){const q=$("#browseSearch").value.toLowerCase(),g=$("#genreFilter").value,s=$("#sortFilter").value;let a=animeCatalog.filter(x=>(x.title.toLowerCase().includes(q)||x.genres.some(y=>y.toLowerCase().includes(q)))&&(g==="all"||x.genres.includes(g)));if(s==="az")a.sort((x,y)=>x.title.localeCompare(y.title));if(s==="year")a.sort((x,y)=>(y.year||0)-(x.year||0));grid("#browseGrid",a);$("#resultCount").textContent=a.length+" titles · AniList catalog";$("#browseEmpty").classList.toggle("hidden",a.length>0);$("#browseGrid").classList.toggle("hidden",!a.length)}
