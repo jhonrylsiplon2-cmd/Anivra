@@ -132,3 +132,12 @@ button,a,input,select{touch-action:manipulation}
 @media(hover:none){
   .anime-card:hover .poster,.button:hover{transform:none}
 }
+
+/* Jellyfin connection panel */
+.jellyfin-panel{display:grid;gap:12px}
+.jellyfin-panel form{display:grid;gap:10px}
+.jellyfin-panel input{width:100%;min-width:0;padding:13px 14px;border:1px solid #343b47;border-radius:10px;background:#0d1018;color:#f4f5fb}
+.jellyfin-panel input:focus{outline:2px solid #a78bfa;outline-offset:1px}
+.jellyfin-panel p{font-size:12px;line-height:1.65;color:#939dab;margin:2px 0}
+.jellyfin-panel strong{display:block;margin-bottom:5px}
+.jellyfin-panel .button{width:100%}
