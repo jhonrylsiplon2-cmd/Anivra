@@ -30,24 +30,44 @@ function watch(id,ep,change=true){
  function showEmpty(title,message){video.pause();video.removeAttribute("src");video.load();empty.classList.remove("hidden");empty.querySelector("h2").textContent=title;empty.querySelector("p").textContent=message}
  function playItem(item,cfg,restore=true){const p=read(K.progress,{});empty.classList.add("hidden");status.textContent="Loading episode from Jellyfin…";video.src=jellyStream(item,cfg);video.load();video.addEventListener("loadedmetadata",function restorePos(){video.removeEventListener("loadedmetadata",restorePos);const t=restore?(Number(p[key])||0):0;if(t>0&&t<video.duration)video.currentTime=t;status.textContent="Playing from your Jellyfin library."})}
  async function loadSeries(cfg){
-  status.textContent="Searching your Jellyfin library for "+a.title+"…";
+  status.textContent="Checking the Anime library in Jellyfin…";
   try{
-   const result=await jellyRequest("Items?"+new URLSearchParams({SearchTerm:a.title,IncludeItemTypes:"Series",Recursive:"true",Limit:"20",Fields:"Overview,PrimaryImageAspectRatio"}),cfg);
+   // Only search the dedicated Jellyfin library named "Anime".
+   const views=await jellyRequest("Users/"+encodeURIComponent(cfg.userId)+"/Views",cfg);
+   const libraries=views.Items||views.items||[];
+   const animeLibrary=libraries.find(x=>String(x.Name||"").trim().toLowerCase()==="anime");
+   if(!animeLibrary){
+    status.textContent='No Jellyfin library named "Anime" was found.';
+    showEmpty("Anime library not found",'Create a Jellyfin library named "Anime" (Content type: Shows), add your authorized anime files, then reload this episode. Anivra will only search that library.');
+    return;
+   }
+   status.textContent="Searching the Anime library for "+a.title+"…";
+   const result=await jellyRequest("Items?"+new URLSearchParams({ParentId:animeLibrary.Id,SearchTerm:a.title,IncludeItemTypes:"Series",Recursive:"true",Limit:"30",Fields:"Overview,PrimaryImageAspectRatio"}),cfg);
    const items=result.Items||result.items||[];
-   if(!items.length){status.textContent="Anime not found in this Jellyfin library.";showEmpty("Anime not found","This title is not in the connected Jellyfin library. Check its library naming and try again.");return}
+   if(!items.length){
+    status.textContent="Anime not found in the Anime library.";
+    showEmpty("Anime not found",'This title was not found inside your Jellyfin "Anime" library. Add the series there or check its title, then try again.');
+    return;
+   }
    const clean=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
    const series=items.find(x=>clean(x.Name)===clean(a.title))||items[0];
    const episodeData=await jellyRequest("Shows/"+encodeURIComponent(series.Id)+"/Episodes?"+new URLSearchParams({UserId:cfg.userId,Fields:"Overview,MediaSources,RunTimeTicks",IsMissing:"false"}),cfg);
    const eps=(episodeData.Items||episodeData.items||[]).sort((x,y)=>(x.IndexNumber||0)-(y.IndexNumber||0));
-   if(!eps.length){status.textContent="No playable episodes found for this series.";showEmpty("No episodes in library","Jellyfin found the series, but it returned no available episodes.");return}
+   if(!eps.length){
+    status.textContent="No episodes found for this series in the Anime library.";
+    showEmpty("No episodes available","Jellyfin found this anime series, but it returned no available episodes.");
+    return;
+   }
    const target=eps.find(x=>Number(x.IndexNumber)===ep)||eps[ep-1]||eps[0];
    $("#jellyfinEpisodeCount").textContent=eps.length+" available";
    $("#jellyfinEpisodeList").innerHTML=eps.map((x,i)=>'<button class="episode-side-item '+(x.Id===target.Id?'active':'')+'" data-episode="'+(Number(x.IndexNumber)||i+1)+'"><span class="episode-number">'+String(Number(x.IndexNumber)||i+1).padStart(2,"0")+'</span><span><strong>'+esc(x.Name||("Episode "+(i+1)))+'</strong><small>'+(x.Id===target.Id?'Currently selected':'Play episode')+'</small></span><span class="episode-play">▶</span></button>').join("");
    $("#watchEpisodeLabel").textContent=(target.Name||("Episode "+ep))+" · "+a.title;
    playItem(target,cfg,true);
-  }catch(err){status.textContent="Could not reach Jellyfin: "+err.message;showEmpty("Jellyfin connection issue","Check the server address, account, network, and CORS settings.")}
+  }catch(err){
+   status.textContent="Could not reach Jellyfin: "+err.message;
+   showEmpty("Jellyfin connection issue","Check the server address, account, network, and CORS settings.");
+  }
  }
- if(config)loadSeries(config);else showEmpty("Connect your media library","Connect your Jellyfin server once. Anivra will find this anime and its available episodes automatically.");
  connectForm.addEventListener("submit",async e=>{
   e.preventDefault();const server=url($("#jellyfinServer").value.trim());const username=$("#jellyfinUsername").value.trim(),password=$("#jellyfinPassword").value;
   if(!server){status.textContent="Enter a valid server address.";return}
