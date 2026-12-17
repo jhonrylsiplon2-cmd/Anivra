@@ -8,81 +8,46 @@ function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast
 function toast(t){const x=$("#toast");x.textContent=t;x.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.classList.remove("show"),2200)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function url(s){try{const u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:""}catch(e){return""}}
-function norm(m){return{id:String(m.id),title:m.title.english||m.title.romaji||"Untitled",year:m.seasonYear||m.startDate?.year||"—",score:m.averageScore?(m.averageScore/10).toFixed(1):"—",episodes:m.episodes||0,status:m.status||"UNKNOWN",format:m.format||"TV",genres:m.genres||[],description:(m.description||"No description available.").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g," ").replace(/&amp;/g,"&"),cover:url(m.coverImage?.extraLarge||m.coverImage?.large||""),banner:url(m.bannerImage||"")}}
-async function getCatalog(term){const query=term?"query($search:String){Page(page:1,perPage:30){media(search:$search,type:ANIME,sort:SEARCH_MATCH,isAdult:false){id title{english romaji}coverImage{large extraLarge}bannerImage description(asHtml:false)episodes status seasonYear startDate{year}averageScore genres format}}}":"query{Page(page:1,perPage:30){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){id title{english romaji}coverImage{large extraLarge}bannerImage description(asHtml:false)episodes status seasonYear startDate{year}averageScore genres format}}}";
+function norm(m){return{id:String(m.id),title:m.title.english||m.title.romaji||"Untitled",year:m.seasonYear||m.startDate?.year||"—",score:m.averageScore?(m.averageScore/10).toFixed(1):"—",episodes:m.episodes||0,status:m.status||"UNKNOWN",format:m.format||"TV",genres:m.genres||[],streamingLinks:(m.externalLinks||[]).filter(x=>x.type==="STREAMING"&&x.url).map(x=>({site:x.site,url:url(x.url)})),description:(m.description||"No description available.").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g," ").replace(/&amp;/g,"&"),cover:url(m.coverImage?.extraLarge||m.coverImage?.large||""),banner:url(m.bannerImage||"")}}
+async function getCatalog(term){const query=term?"query($search:String){Page(page:1,perPage:30){media(search:$search,type:ANIME,sort:SEARCH_MATCH,isAdult:false){id title{english romaji}coverImage{large extraLarge}bannerImage description(asHtml:false)episodes status seasonYear startDate{year}averageScore genres format externalLinks{site url type language}}}}":"query{Page(page:1,perPage:30){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){id title{english romaji}coverImage{large extraLarge}bannerImage description(asHtml:false)episodes status seasonYear startDate{year}averageScore genres format externalLinks{site url type language}}}}";
 const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables:term?{search:term}:{}})});if(!r.ok)throw Error("AniList request failed");const j=await r.json();if(j.errors?.length)throw Error(j.errors[0].message);return(j.data.Page.media||[]).map(norm)}
 function poster(a,cls){return '<div class="'+cls+'" '+(a.cover?'style="--poster-image:url(&quot;'+esc(a.cover)+'&quot;)"':'')+'>'+(a.cover?'<img class="poster-image" src="'+esc(a.cover)+'" alt="'+esc(a.title)+' poster" loading="lazy">':'<span class="poster-symbol">'+esc(a.title[0])+'</span>')+'<span class="poster-tag">'+esc(a.format||"ANIME")+'</span>'+(a.score!=="—"?'<span class="poster-rating">★ '+esc(a.score)+'</span>':'')+'</div>'}
 function card(a){return '<article class="anime-card"><div data-open="'+esc(a.id)+'" role="button" tabindex="0">'+poster(a,"poster")+'</div><div class="card-meta"><h3>'+esc(a.title)+'</h3><span class="card-year">'+esc(a.year)+'</span></div><div class="card-sub">'+esc(a.genres.slice(0,2).join(" · "))+' · '+(a.episodes||"?")+' eps</div><div class="card-actions"><button class="small-action" data-open="'+esc(a.id)+'">Details ↗</button><button class="small-action '+(saved.includes(a.id)?"saved":"")+'" data-save="'+esc(a.id)+'">'+(saved.includes(a.id)?"♥ Saved":"♡ Save")+'</button></div></article>'}
 function grid(sel,items){$(sel).innerHTML=items.map(card).join("")}
 function view(v,label){$$(".view").forEach(x=>x.classList.add("hidden"));$("#"+v+"View").classList.remove("hidden");$("#pageLabel").textContent=label;$$(".nav-link").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("#sidebar").classList.remove("open");scrollTo({top:0,behavior:"smooth"})}
 function find(id){return animeCatalog.find(x=>x.id===String(id))}
-function details(id,change=true){const a=find(id);if(!a)return toast("Title not found. Refresh the catalog.");currentAnime=a;if(change)location.hash="anime/"+id;view("detail","Anime details");const n=Math.min(Math.max(a.episodes||1,1),150);$("#detailContent").innerHTML='<div class="detail-hero" style="'+(a.banner?'--detail-banner:url('+esc(a.banner)+')':'')+'"></div><div class="detail-layout">'+poster(a,"detail-poster")+'<div class="detail-copy"><span class="eyebrow">ANIVRA · '+esc(a.year)+' · '+esc(a.format)+'</span><h1>'+esc(a.title)+'</h1><div class="detail-tags"><span>★ '+esc(a.score)+'</span><span>'+esc(a.status)+'</span><span>'+n+' episodes</span>'+a.genres.map(g=>'<span>'+esc(g)+'</span>').join("")+'</div><p class="detail-desc">'+esc(a.description)+'</p><div class="detail-buttons"><button class="button button-primary" id="startWatching">▶ Watch episode 1</button><button class="button button-quiet" data-save="'+esc(a.id)+'">'+(saved.includes(a.id)?"♥ In watchlist":"♡ Add to watchlist")+'</button></div></div></div><h2 class="episode-heading">Episodes</h2><div class="episode-list">'+Array.from({length:n},(_,i)=>'<button class="episode-button" data-episode="'+(i+1)+'">Episode '+String(i+1).padStart(2,"0")+'<small>Open player</small></button>').join("")+'</div><p class="catalog-credit">Anime metadata and artwork provided by AniList.</p>'}
-function jellyConfig(){return read("anivra-jellyfin-v1",null)}
-function jellyHeaders(token){return{"Content-Type":"application/json",Authorization:'MediaBrowser Client="Anivra", Device="Web Browser", DeviceId="anivra-web", Version="1.0.0"'+(token?', Token="'+token+'"':"")}}
-async function jellyRequest(path,config,options={}){const base=config.server.replace(/\/+$/,"");const response=await fetch(base+"/" + path.replace(/^\/+/,""),{...options,headers:{...jellyHeaders(config.token),...(options.headers||{})}});if(!response.ok)throw new Error("Jellyfin returned "+response.status);return response.status===204?null:response.json()}
-function jellyImage(item,config){return config.server.replace(/\/+$/,"")+"/Items/"+encodeURIComponent(item.Id)+"/Images/Primary?maxWidth=500&quality=90"}
-function jellyStream(item,config){const u=new URL(config.server.replace(/\/+$/,"")+"/Videos/"+encodeURIComponent(item.Id)+"/stream");u.searchParams.set("api_key",config.token);u.searchParams.set("Static","true");return u.href}
+function details(id,change=true){const a=find(id);if(!a)return toast("Title not found. Refresh the catalog.");currentAnime=a;if(change)location.hash="anime/"+id;view("detail","Anime details");const n=Math.min(Math.max(a.episodes||1,1),150);$("#detailContent").innerHTML='<div class="detail-hero" style="'+(a.banner?'--detail-banner:url('+esc(a.banner)+')':'')+'"></div><div class="detail-layout">'+poster(a,"detail-poster")+'<div class="detail-copy"><span class="eyebrow">ANIVRA · '+esc(a.year)+' · '+esc(a.format)+'</span><h1>'+esc(a.title)+'</h1><div class="detail-tags"><span>★ '+esc(a.score)+'</span><span>'+esc(a.status)+'</span><span>'+n+' episodes</span>'+a.genres.map(g=>'<span>'+esc(g)+'</span>').join("")+'</div><p class="detail-desc">'+esc(a.description)+'</p><div class="detail-buttons"><button class="button button-primary" id="startWatching">▶ Watch episode 1</button><button class="button button-quiet" data-save="'+esc(a.id)+'">'+(saved.includes(a.id)?"♥ In watchlist":"♡ Add to watchlist")+'</button></div></div></div><section class="official-sources"><h2>Where to watch</h2>'+providerMarkup(a)+'</section><h2 class="episode-heading">Episodes</h2><div class="episode-list">'+Array.from({length:n},(_,i)=>'<button class="episode-button" data-episode="'+(i+1)+'">Episode '+String(i+1).padStart(2,"0")+'<small>View watch options</small></button>').join("")+'</div><p class="catalog-credit">Anime metadata and artwork provided by AniList.</p>'}
+const STREAMING_DOMAINS={
+ "Crunchyroll":["crunchyroll.com"],
+ "Netflix":["netflix.com"],
+ "Hulu":["hulu.com"],
+ "Disney Plus":["disneyplus.com"],
+ "Amazon Prime Video":["primevideo.com","amazon.com"],
+ "HIDIVE":["hidive.com"],
+ "Bilibili":["bilibili.tv","bilibili.com"],
+ "YouTube":["youtube.com","youtu.be"],
+ "iQIYI":["iq.com"],
+ "WeTV":["wetv.vip"],
+ "Muse Asia":["youtube.com"],
+ "Ani-One Asia":["youtube.com"]
+};
+function officialStreamingLinks(a){
+ const links=(a.streamingLinks||[]).filter(x=>{
+  const domains=STREAMING_DOMAINS[x.site];
+  if(!domains)return false;
+  try{const host=new URL(x.url).hostname.toLowerCase();return domains.some(d=>host===d||host.endsWith("."+d))}catch(e){return false}
+ });
+ return [...new Map(links.map(x=>[x.site,x])).values()];
+}
+function providerMarkup(a){
+ const links=officialStreamingLinks(a);
+ if(!links.length)return '<div class="provider-empty"><strong>No official streaming link listed</strong><p>AniList has not listed a supported streaming service for this title. Availability depends on your country and each service.</p></div>';
+ return '<div class="provider-links">'+links.map(x=>'<a class="provider-link" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"><span><strong>'+esc(x.site)+'</strong><small>Open official service ↗</small></span><span class="provider-arrow">↗</span></a>').join("")+'</div>';
+}
 function watch(id,ep,change=true){
  const a=find(id);if(!a)return toast("Title not found. Browse the catalog again.");currentAnime=a;ep=Math.max(1,Math.min(ep||1,a.episodes||ep||1));if(change)location.hash="watch/"+id+"/"+ep;view("watch","Now watching");
- const key=id+"-"+ep,progress=read(K.progress,{}),max=Math.max(a.episodes||1,1),config=jellyConfig();
- $("#watchContent").innerHTML='<div class="watch-topline"><div><span class="eyebrow">NOW PLAYING</span><h1>'+esc(a.title)+'</h1><p id="watchEpisodeLabel">Episode '+ep+(a.episodes?' of '+a.episodes:'')+' · '+esc(a.year)+'</p></div><button class="small-action" data-open="'+esc(id)+'">Anime details ↗</button></div><div class="watch-layout"><div class="watch-main"><div class="player-shell" id="playerShell"><video id="anivraVideo" class="anivra-video" controls playsinline preload="metadata" poster="'+esc(a.cover)+'"></video><div class="player-empty" id="playerEmpty"><div class="play-icon">▶</div><h2>Connect your media library</h2><p>Connect your Jellyfin server once. Anivra will find this anime and its available episodes automatically.</p></div></div><p class="player-status" id="playerStatus">'+(config?"Checking your Jellyfin connection…":"No media library connected.")+'</p><div class="player-toolbar"><button class="small-action" id="theaterButton">▣ Theater mode</button><button class="small-action" id="lightsButton">☾ Lights off</button><div class="episode-stepper">'+(ep>1?'<button class="small-action" data-episode="'+(ep-1)+'">← Previous</button>':'')+(ep<max?'<button class="small-action" data-episode="'+(ep+1)+'">Next →</button>':'')+'</div></div><section class="source-form jellyfin-panel" id="jellyfinPanel"><div id="jellyfinConnected" class="'+(config?'':'hidden')+'"><strong>Jellyfin connected</strong><p id="jellyfinServerLabel">'+(config?esc(config.server):'')+'</p><button class="small-action" type="button" id="jellyfinDisconnect">Disconnect / change server</button></div><form id="jellyfinConnectForm" class="'+(config?'hidden':'')+'"><label for="jellyfinServer">Connect Jellyfin server</label><input id="jellyfinServer" type="url" placeholder="https://your-jellyfin-server.example" required autocomplete="url"><input id="jellyfinUsername" type="text" placeholder="Jellyfin username" required autocomplete="username"><input id="jellyfinPassword" type="password" placeholder="Jellyfin password" required autocomplete="current-password"><button class="button button-primary" type="submit">Connect library</button><p>Enter your own Jellyfin server address and account once. Your password is used only to sign in and is not saved. Your session token is stored on this device. The server must allow browser access (CORS) and HTTPS when this site is opened over HTTPS.</p></form></section></div><aside class="episode-panel"><div class="episode-panel-head"><strong>Episodes</strong><span id="jellyfinEpisodeCount">'+max+' listed</span></div><div class="episode-side-list" id="jellyfinEpisodeList">'+Array.from({length:max},(_,i)=>'<button class="episode-side-item '+(i+1===ep?'active':'')+'" data-episode="'+(i+1)+'"><span class="episode-number">'+String(i+1).padStart(2,"0")+'</span><span><strong>Episode '+(i+1)+'</strong><small>'+(i+1===ep?'Currently selected':'Select episode')+'</small></span><span class="episode-play">▶</span></button>').join("")+'</div></aside></div>';
- const video=$("#anivraVideo"),empty=$("#playerEmpty"),status=$("#playerStatus"),connectForm=$("#jellyfinConnectForm");
- function showEmpty(title,message){video.pause();video.removeAttribute("src");video.load();empty.classList.remove("hidden");empty.querySelector("h2").textContent=title;empty.querySelector("p").textContent=message}
- function playItem(item,cfg,restore=true){const p=read(K.progress,{});empty.classList.add("hidden");status.textContent="Loading episode from Jellyfin…";video.src=jellyStream(item,cfg);video.load();video.addEventListener("loadedmetadata",function restorePos(){video.removeEventListener("loadedmetadata",restorePos);const t=restore?(Number(p[key])||0):0;if(t>0&&t<video.duration)video.currentTime=t;status.textContent="Playing from your Jellyfin library."})}
- async function loadSeries(cfg){
-  status.textContent="Checking the Anime library in Jellyfin…";
-  try{
-   // Only search the dedicated Jellyfin library named "Anime".
-   const views=await jellyRequest("Users/"+encodeURIComponent(cfg.userId)+"/Views",cfg);
-   const libraries=views.Items||views.items||[];
-   const animeLibrary=libraries.find(x=>String(x.Name||"").trim().toLowerCase()==="anime");
-   if(!animeLibrary){
-    status.textContent='No Jellyfin library named "Anime" was found.';
-    showEmpty("Anime library not found",'Create a Jellyfin library named "Anime" (Content type: Shows), add your authorized anime files, then reload this episode. Anivra will only search that library.');
-    return;
-   }
-   status.textContent="Searching the Anime library for "+a.title+"…";
-   const result=await jellyRequest("Items?"+new URLSearchParams({ParentId:animeLibrary.Id,SearchTerm:a.title,IncludeItemTypes:"Series",Recursive:"true",Limit:"30",Fields:"Overview,PrimaryImageAspectRatio"}),cfg);
-   const items=result.Items||result.items||[];
-   if(!items.length){
-    status.textContent="Anime not found in the Anime library.";
-    showEmpty("Anime not found",'This title was not found inside your Jellyfin "Anime" library. Add the series there or check its title, then try again.');
-    return;
-   }
-   const clean=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-   const series=items.find(x=>clean(x.Name)===clean(a.title))||items[0];
-   const episodeData=await jellyRequest("Shows/"+encodeURIComponent(series.Id)+"/Episodes?"+new URLSearchParams({UserId:cfg.userId,Fields:"Overview,MediaSources,RunTimeTicks",IsMissing:"false"}),cfg);
-   const eps=(episodeData.Items||episodeData.items||[]).sort((x,y)=>(x.IndexNumber||0)-(y.IndexNumber||0));
-   if(!eps.length){
-    status.textContent="No episodes found for this series in the Anime library.";
-    showEmpty("No episodes available","Jellyfin found this anime series, but it returned no available episodes.");
-    return;
-   }
-   const target=eps.find(x=>Number(x.IndexNumber)===ep)||eps[ep-1]||eps[0];
-   $("#jellyfinEpisodeCount").textContent=eps.length+" available";
-   $("#jellyfinEpisodeList").innerHTML=eps.map((x,i)=>'<button class="episode-side-item '+(x.Id===target.Id?'active':'')+'" data-episode="'+(Number(x.IndexNumber)||i+1)+'"><span class="episode-number">'+String(Number(x.IndexNumber)||i+1).padStart(2,"0")+'</span><span><strong>'+esc(x.Name||("Episode "+(i+1)))+'</strong><small>'+(x.Id===target.Id?'Currently selected':'Play episode')+'</small></span><span class="episode-play">▶</span></button>').join("");
-   $("#watchEpisodeLabel").textContent=(target.Name||("Episode "+ep))+" · "+a.title;
-   playItem(target,cfg,true);
-  }catch(err){
-   status.textContent="Could not reach Jellyfin: "+err.message;
-   showEmpty("Jellyfin connection issue","Check the server address, account, network, and CORS settings.");
-  }
- }
- connectForm.addEventListener("submit",async e=>{
-  e.preventDefault();const server=url($("#jellyfinServer").value.trim());const username=$("#jellyfinUsername").value.trim(),password=$("#jellyfinPassword").value;
-  if(!server){status.textContent="Enter a valid server address.";return}
-  status.textContent="Signing in to Jellyfin…";
-  try{
-   const response=await fetch(server.replace(/\/+$/,"")+"/Users/AuthenticateByName",{method:"POST",headers:jellyHeaders(""),body:JSON.stringify({Username:username,Pw:password})});
-   if(!response.ok)throw new Error("Sign-in failed ("+response.status+").");
-   const auth=await response.json();if(!auth.AccessToken||!auth.User?.Id)throw new Error("Jellyfin did not return a valid session.");
-   const cfg={server,token:auth.AccessToken,userId:auth.User.Id};write("anivra-jellyfin-v1",cfg);$("#jellyfinPassword").value="";$("#jellyfinConnected").classList.remove("hidden");$("#jellyfinConnectForm").classList.add("hidden");$("#jellyfinServerLabel").textContent=server;status.textContent="Connected. Searching your library…";loadSeries(cfg);
-  }catch(err){status.textContent="Could not connect: "+err.message+" Make sure the server allows this website in CORS."}
- });
- $("#jellyfinDisconnect").onclick=()=>{localStorage.removeItem("anivra-jellyfin-v1");$("#jellyfinConnected").classList.add("hidden");connectForm.classList.remove("hidden");video.pause();video.removeAttribute("src");video.load();showEmpty("Connect your media library","Connect your Jellyfin server once. Anivra will find this anime and its available episodes automatically.");status.textContent="Jellyfin disconnected."};
- video.addEventListener("error",()=>{status.textContent="Jellyfin could not play this file in the browser. Try a browser-compatible format or enable transcoding on your server.";showEmpty("Playback unavailable","This file may need transcoding to a browser-compatible format. Check your Jellyfin server playback settings.")});
- let last=0;video.addEventListener("timeupdate",()=>{if(video.currentTime-last<5)return;last=video.currentTime;const p=read(K.progress,{});p[key]=video.currentTime;write(K.progress,p)});
- $("#theaterButton").onclick=()=>$("#playerShell").classList.toggle("theater-mode");$("#lightsButton").onclick=()=>document.body.classList.toggle("lights-off");
+ const max=Math.max(a.episodes||1,1),links=officialStreamingLinks(a);
+ $("#watchContent").innerHTML='<div class="watch-topline"><div><span class="eyebrow">NOW PLAYING</span><h1>'+esc(a.title)+'</h1><p id="watchEpisodeLabel">Episode '+ep+(a.episodes?' of '+a.episodes:'')+' · '+esc(a.year)+'</p></div><button class="small-action" data-open="'+esc(id)+'">Anime details ↗</button></div><div class="official-watch-panel"><div class="official-watch-icon">▶</div><h2>Choose where to watch</h2><p>Anivra lists official streaming services for this anime. Select a service below to continue on its website or app.</p>'+providerMarkup(a)+'<p class="provider-note">Some services may require an account or subscription. Availability can vary by country. Anivra does not host or embed video files.</p></div><div class="player-toolbar"><div class="episode-stepper">'+(ep>1?'<button class="small-action" data-episode="'+(ep-1)+'">← Previous</button>':'')+(ep<max?'<button class="small-action" data-episode="'+(ep+1)+'">Next →</button>':'')+'</div></div><aside class="episode-panel"><div class="episode-panel-head"><strong>Episodes</strong><span>'+max+' listed</span></div><div class="episode-side-list">'+Array.from({length:max},(_,i)=>'<button class="episode-side-item '+(i+1===ep?'active':'')+'" data-episode="'+(i+1)+'"><span class="episode-number">'+String(i+1).padStart(2,"0")+'</span><span><strong>Episode '+(i+1)+'</strong><small>'+(i+1===ep?'Currently selected':'Select episode')+'</small></span><span class="episode-play">▶</span></button>').join("")+'</div></aside>';
  const h=read(K.history,[]).filter(x=>x.id!==id||x.episode!==ep);h.unshift({id,episode:ep,at:Date.now()});write(K.history,h.slice(0,40));
 }
 function filter(){const q=$("#browseSearch").value.toLowerCase(),g=$("#genreFilter").value,s=$("#sortFilter").value;let a=animeCatalog.filter(x=>(x.title.toLowerCase().includes(q)||x.genres.some(y=>y.toLowerCase().includes(q)))&&(g==="all"||x.genres.includes(g)));if(s==="az")a.sort((x,y)=>x.title.localeCompare(y.title));if(s==="year")a.sort((x,y)=>(y.year||0)-(x.year||0));grid("#browseGrid",a);$("#resultCount").textContent=a.length+" titles · AniList catalog";$("#browseEmpty").classList.toggle("hidden",a.length>0);$("#browseGrid").classList.toggle("hidden",!a.length)}
