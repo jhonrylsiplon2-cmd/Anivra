@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="Anivra — discover, track, and watch anime from authorized sources.">
+  <title>Anivra — Anime, your way</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#home" aria-label="Anivra home"><span class="brand-mark">A</span><span>ani<span class="brand-accent">vra</span></span></a>
+      <p class="nav-label">MENU</p>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#home" data-view="home"><span>⌂</span> Home</a>
+        <a class="nav-link" href="#browse" data-view="browse"><span>▦</span> Browse anime</a>
+        <a class="nav-link" href="#watchlist" data-view="watchlist"><span>♡</span> My watchlist</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-note"><span class="note-spark">✦</span><strong>Your next story awaits.</strong><p>Find a new world to get lost in.</p></div>
+        <p class="copyright">ANIVRA © <span id="year"></span></p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="menuButton" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>Discover</span><span class="crumb-slash">/</span><strong id="pageLabel">Home</strong></div>
+        <div class="top-actions">
+          <label class="top-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search anime..." aria-label="Search anime"><kbd>⌘ K</kbd></label>
+          <button class="avatar" id="profileButton" aria-label="Profile">A</button>
+        </div>
+      </header>
+
+      <section id="homeView" class="view">
+        <section class="hero">
+          <div class="hero-glow"></div>
+          <div class="hero-copy">
+            <span class="eyebrow"><i></i> YOUR ANIME UNIVERSE</span>
+            <h1>Stories that<br><span>stay with you.</span></h1>
+            <p>Explore new worlds, find your next favorite, and keep every episode in one place.</p>
+            <div class="hero-actions"><a href="#browse" class="button button-primary">Explore anime <span>↗</span></a><a href="#watchlist" class="button button-quiet">My watchlist</a></div>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-orb">A<span>✦</span></div><div class="float-chip chip-top">✦ DISCOVER</div><div class="float-chip chip-bottom">YOUR NEXT FAVORITE</div></div>
+          <div class="hero-index"><span>01</span><span class="index-line"></span><span>ANIVRA ORIGINAL EXPERIENCE</span></div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-heading"><div><span class="eyebrow">HANDPICKED FOR YOU</span><h2>Popular right now</h2></div><a href="#browse" class="text-link">View all <span>→</span></a></div>
+          <div class="anime-grid" id="popularGrid"></div>
+        </section>
+        <section class="content-section updates-section">
+          <div class="section-heading"><div><span class="eyebrow">KEEP EXPLORING</span><h2>Find your next watch</h2></div></div>
+          <div class="genre-row" id="homeGenres"></div>
+        </section>
+      </section>
+
+      <section id="browseView" class="view hidden">
+        <div class="page-intro"><span class="eyebrow">THE COLLECTION</span><h1>Explore anime<span>.</span></h1><p>Search the catalog and find a story that fits your mood.</p></div>
+        <div class="filter-bar"><label class="browse-search">⌕ <input id="browseSearch" type="search" placeholder="Search titles or genres..."></label><select id="genreFilter" aria-label="Filter by genre"><option value="all">All genres</option><option>Action</option><option>Adventure</option><option>Fantasy</option><option>Drama</option><option>Comedy</option><option>Science Fiction</option></select><select id="sortFilter" aria-label="Sort anime"><option value="popular">Most popular</option><option value="az">Title A–Z</option><option value="year">Newest first</option></select></div>
+        <p class="result-count" id="resultCount"></p>
+        <div class="anime-grid" id="browseGrid"></div>
+        <div class="empty-state hidden" id="browseEmpty"><span>⌕</span><h3>No anime found</h3><p>Try another title or change your filters.</p></div>
+      </section>
+
+      <section id="watchlistView" class="view hidden">
+        <div class="page-intro"><span class="eyebrow">SAVED FOR LATER</span><h1>My watchlist<span>.</span></h1><p>Your personal shelf of stories to come back to.</p></div>
+        <div class="anime-grid" id="watchlistGrid"></div>
+        <div class="empty-state hidden" id="watchlistEmpty"><span>♡</span><h3>Your list is waiting</h3><p>Save anime you want to watch and they’ll appear here.</p><a href="#browse" class="button button-primary">Browse anime</a></div>
+      </section>
+
+      <section id="detailView" class="view hidden">
+        <button class="back-link" id="backFromDetail">← Back to explore</button>
+        <div id="detailContent"></div>
+      </section>
+
+      <section id="watchView" class="view hidden">
+        <button class="back-link" id="backFromWatch">← Back to anime details</button>
+        <div id="watchContent"></div>
+      </section>
+
+      <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">A</span><span>ani<span class="brand-accent">vra</span></span></a><p>Made for anime fans. Stream only from sources you are authorized to use.</p><span>© <span id="footerYear"></span> Anivra</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="profileDialog" class="profile-dialog"><button class="dialog-close" id="closeProfile" aria-label="Close">×</button><span class="profile-icon">A</span><h2>Welcome to Anivra</h2><p>Your watchlist and recently viewed titles are saved on this device. Account sync can be added when a secure backend is connected.</p><button class="button button-primary full-button" id="profileOkay">Got it</button></dialog>
+</body>
+</html>
